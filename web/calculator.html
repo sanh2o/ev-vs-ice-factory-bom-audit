@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BOM Parity Calculator · EV vs. ICE Factory BOM Audit</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Interactive Factory-Gate BOM &amp; Tariff Simulator</div>
+      <h1>Find the exact $/kWh parity under tariffs &amp; pack sizes</h1>
+      <p class="lede">Sweep battery pack cost ($45–$150/kWh), segment scale, pack kWh, and China-dominant material tariffs to see how each vehicle architecture competes.</p>
+    </section>
+
+    <div class="controls">
+      <label class="ctl">Vehicle segment
+        <select id="sel-seg"></select>
+      </label>
+      <label class="ctl">Battery pack cost ($/kWh): <b id="lbl-pk"></b>
+        <input id="rng-pk" type="range" min="45" max="150" step="1" value="87">
+      </label>
+      <label class="ctl">Pack size (kWh): <b id="lbl-kwh"></b>
+        <input id="rng-kwh" type="range" min="40" max="130" step="2" value="72">
+      </label>
+      <label class="ctl">China-material tariff shock: <b id="lbl-tar"></b>
+        <input id="rng-tar" type="range" min="0" max="60" step="5" value="0">
+      </label>
+      <label class="ctl">EV manufacturing learning gain: <b id="lbl-lrn"></b>
+        <input id="rng-lrn" type="range" min="0" max="20" step="1" value="0">
+      </label>
+    </div>
+
+    <div class="kpis" id="calc-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Factory BOM parity curve vs. battery pack $/kWh</h2>
+        <span class="note">Horizontal slate line = ICE · teal = integrated EV · terracotta = bought-in EV</span>
+      </div>
+      <div id="chart-parity"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>China-dominant material dollar exposure per car</h2>
+        <span class="note">Weighted by refined battery materials, rare-earth magnets, metals</span>
+      </div>
+      <div id="chart-choke"></div>
+    </div>
+
+    <div class="callout" id="calc-note"></div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, svg, text, scale, hBars, clear } from './js/kit.js';
+    import { evaluateBom } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'EV vs. ICE BOM',
+      brandSub: 'ManufacturingAtlas',
+      repo: 'https://github.com/sanh2o/ev-vs-ice-factory-bom-audit',
+      tabs: [['home', 'index.html', 'Subsystems'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'calc',
+      footerHtml: '<span>Data: ManufacturingAtlas automotive BOM</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/auto_bom.json')).json();
+    const sel = document.getElementById('sel-seg');
+    data.segments.forEach((s) => {
+      const o = document.createElement('option');
+      o.value = s.id;
+      o.textContent = s.name;
+      sel.appendChild(o);
+    });
+    sel.value = 'crossover';
+
+    const rPk = document.getElementById('rng-pk');
+    const rKwh = document.getElementById('rng-kwh');
+    const rTar = document.getElementById('rng-tar');
+    const rLrn = document.getElementById('rng-lrn');
+
+    sel.addEventListener('change', () => {
+      const seg = data.segments.find((s) => s.id === sel.value);
+      if (seg) rKwh.value = seg.default_kwh;
+      render();
+    });
+
+    function render() {
+      const params = {
+        segmentId: sel.value,
+        packUsdPerKwh: +rPk.value,
+        packKwh: +rKwh.value,
+        tariffChinaPct: +rTar.value,
+        integrationGainPct: +rLrn.value,
+      };
+      document.getElementById('lbl-pk').textContent = `$${params.packUsdPerKwh}/kWh`;
+      document.getElementById('lbl-kwh').textContent = `${params.packKwh} kWh`;
+      document.getElementById('lbl-tar').textContent = `${params.tariffChinaPct}%`;
+      document.getElementById('lbl-lrn').textContent = `${params.integrationGainPct}%`;
+      history.replaceState(null, '', `?seg=${params.segmentId}&pk=${params.packUsdPerKwh}&tar=${params.tariffChinaPct}`);
+
+      const res = evaluateBom(data, params);
+      document.getElementById('calc-kpis').innerHTML = `
+        <div class="kpi"><span class="k">Int. EV − ICE gap</span><b>${res.deltaEviVsIce >= 0 ? '+' : ''}${fmt.usd(res.deltaEviVsIce)}</b><span class="s">EV int. ${fmt.usd(res.totals.evi)} vs ICE ${fmt.usd(res.totals.ice)}</span></div>
+        <div class="kpi"><span class="k">Bought-in EV − ICE</span><b>${res.deltaEvbVsIce >= 0 ? '+' : ''}${fmt.usd(res.deltaEvbVsIce)}</b><span class="s">EV bought-in ${fmt.usd(res.totals.evb)}</span></div>
+        <div class="kpi"><span class="k">Int. EV parity price</span><b>${fmt.usd(res.crossoverPackUsdKwh.evi, 0)}/kWh</b><span class="s">Bought-in parity: ${fmt.usd(res.crossoverPackUsdKwh.evb, 0)}/kWh</span></div>
+        <div class="kpi"><span class="k">China mat. exposure (EV)</span><b>${fmt.usd(res.chinaExposureUsd.evi)}</b><span class="s">ICE exposure: ${fmt.usd(res.chinaExposureUsd.ice)}</span></div>
+      `;
+
+      // Parity line chart over $/kWh = 40..150
+      const pts = [];
+      for (let p = 40; p <= 150; p += 10) pts.push({ p, r: evaluateBom(data, { ...params, packUsdPerKwh: p }) });
+      const lo = Math.min(...pts.map((x) => Math.min(x.r.totals.ice, x.r.totals.evi))) * 0.92;
+      const hi = Math.max(...pts.map((x) => Math.max(x.r.totals.ice, x.r.totals.evb))) * 1.05;
+      const host = clear(document.getElementById('chart-parity'));
+      const W = 680, H = 240, L = 66, R = 24, T = 18, B = 32;
+      const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, host);
+      const sx = scale(40, 150, L, W - R);
+      const sy = scale(lo, hi, H - B, T);
+      for (let i = 0; i <= 4; i++) {
+        const v = lo + (hi - lo) * (i / 4);
+        svg('line', { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: COL.line }, s);
+        text(s, L - 8, sy(v) + 4, fmt.usd(v), { 'text-anchor': 'end', class: 'lbl' });
+      }
+      [40, 60, 80, 100, 120, 140].forEach((p) => text(s, sx(p), H - 10, `$${p}`, { 'text-anchor': 'middle', class: 'lbl' }));
+      const line = (fn, col, dash) => svg('path', { d: pts.map((x, i) => `${i ? 'L' : 'M'}${sx(x.p).toFixed(1)},${sy(fn(x.r)).toFixed(1)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': 2.5, 'stroke-dasharray': dash || null }, s);
+      line((r) => r.totals.ice, COL.slate, '5 4');
+      line((r) => r.totals.evb, COL.terra);
+      line((r) => r.totals.evi, COL.teal);
+      svg('circle', { cx: sx(params.packUsdPerKwh), cy: sy(res.totals.evi), r: 6, fill: COL.teal }, s);
+
+      hBars(
+        clear(document.getElementById('chart-choke')),
+        [
+          ['Petrol (ICE)', res.chinaExposureUsd.ice, COL.slate, `${fmt.usd(res.chinaExposureUsd.ice)} refined mat. exposure`],
+          ['EV integrated', res.chinaExposureUsd.evi, COL.teal, `${fmt.usd(res.chinaExposureUsd.evi)} refined mat. exposure`],
+          ['EV bought-in', res.chinaExposureUsd.evb, COL.terra, `${fmt.usd(res.chinaExposureUsd.evb)} refined mat. exposure`],
+        ],
+        { W: 640, left: 165, unit: (v) => fmt.usd(v) }
+      );
+
+      document.getElementById('calc-note').innerHTML = `<b>Takeaway (${res.segment.name}):</b> At ${params.tariffChinaPct}% China-material tariff, an integrated EV reaches factory-gate BOM parity with ICE at <b>${fmt.usd(res.crossoverPackUsdKwh.evi, 1)}/kWh</b>; a bought-in EV needs <b>${fmt.usd(res.crossoverPackUsdKwh.evb, 1)}/kWh</b>.`;
+    }
+
+    [rPk, rKwh, rTar, rLrn].forEach((el) => el.addEventListener('input', render));
+    render();
+  </script>
+</body>
+</html>

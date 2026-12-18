@@ -1,0 +1,16 @@
+id,name,ice_usd,ev_bought_usd,ev_integrated_usd,evi_minus_ice_usd
+body,"Body structure",1900,2100,1700,-200
+closures,"Doors, glass, lamps, bumpers",1700,1750,1600,-100
+interior,"Seats, cockpit and trim",2400,2500,2300,-100
+chassis,"Suspension, steering, brakes",2200,2400,2200,0
+wheels,"Wheels and tyres",650,750,750,100
+engine,"Engine",2600,0,0,-2600
+trans,"Gearbox and driveline",1500,300,250,-1250
+fuel,"Fuel, exhaust and emissions",1000,0,0,-1000
+battery,"Traction battery",0,6264,5312,5312
+edrive,"Electric drive",0,1300,900,900
+hv,"Charger and high-voltage wiring",0,700,450,450
+thermal,"Cooling, heating, air-con",700,1100,900,200
+wiring,"Wiring and 12-volt power",900,850,600,-300
+electronics,"Computers, sensors, screens",1500,1900,1600,100
+plant,"Press, weld, paint, assemble",2400,2400,1800,-600

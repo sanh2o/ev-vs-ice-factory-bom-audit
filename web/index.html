@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EV vs. ICE Factory BOM Audit</title>
+  <meta name="description" content="Subsystem-level automotive factory bill of materials comparing ICE, bought-in EV, and vertically integrated EV architectures across pack $/kWh, part counts, and China/Taiwan supply-chain chokepoints.">
+  <meta property="og:title" content="EV vs. ICE Factory BOM Audit">
+  <meta property="og:image" content="og-card.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Automotive Manufacturing · 15 Subsystems · 3 Architectures</div>
+      <h1>At what $/kWh does an EV beat an ICE factory BOM?</h1>
+      <p class="lede">Every dollar of factory-gate build cost decomposed across 15 vehicle subsystems—comparing a petrol car (many suppliers), a bought-in EV, and a vertically integrated EV (BYD/Tesla teardown archetype).</p>
+    </section>
+
+    <div class="kpis" id="hero-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Factory-gate BOM total by architecture (USD, mid-size crossover)</h2>
+        <span class="note">Pre-R&amp;D, warranty, margin, dealer &amp; tax · 72 kWh pack @ $87/kWh</span>
+      </div>
+      <div id="chart-tot"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Biggest subsystem cost shifts: integrated EV minus petrol (USD)</h2>
+        <span class="note">Right = EV costs more · Left = EV removes cost</span>
+      </div>
+      <div id="chart-sub"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Subsystem BOM ledger (reference crossover)</h2><a class="note" href="calculator.html">Open BOM crossover calculator →</a></div>
+      <div class="tw"><table id="tbl-sub"></table></div>
+    </div>
+
+    <div class="callout">
+      <b>Why vertical integration matters as much as battery chemistry:</b> At $87/kWh for a 72 kWh pack, a bought-in EV costs nearly <b>$4,850 more</b> at the factory gate than a petrol crossover. A vertically integrated EV (in-house packs, drive units, castings, power electronics) cuts part count from 30,050 to 18,650 and narrows the gap to under <b>$900</b>—crossing parity near ~$70–$75/kWh.
+    </div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, hBars, clear } from './js/kit.js';
+    import { evaluateBom } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'EV vs. ICE BOM',
+      brandSub: 'ManufacturingAtlas',
+      repo: 'https://github.com/sanh2o/ev-vs-ice-factory-bom-audit',
+      tabs: [['home', 'index.html', 'Subsystems'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'home',
+      footerHtml: '<span>Data: ManufacturingAtlas automotive BOM (2026 ref. crossover)</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/auto_bom.json')).json();
+    const res = evaluateBom(data, {});
+
+    document.getElementById('hero-kpis').innerHTML = `
+      <div class="kpi"><span class="k">Petrol factory BOM</span><b>${fmt.usd(res.totals.ice)}</b><span class="s">${fmt.n(res.parts.ice, 0)} parts incl. fasteners</span></div>
+      <div class="kpi"><span class="k">EV integrated BOM</span><b>${fmt.usd(res.totals.evi)}</b><span class="s">${fmt.n(res.parts.evi, 0)} parts (−38%)</span></div>
+      <div class="kpi"><span class="k">EV bought-in BOM</span><b>${fmt.usd(res.totals.evb)}</b><span class="s">+${fmt.usd(res.deltaEvbVsIce)} vs. petrol</span></div>
+      <div class="kpi"><span class="k">Integrated EV parity</span><b>${fmt.usd(res.crossoverPackUsdKwh.evi, 0)}/kWh</b><span class="s">Pack cost to match ICE BOM</span></div>
+    `;
+
+    hBars(
+      clear(document.getElementById('chart-tot')),
+      [
+        ['Petrol (many suppliers)', res.totals.ice, COL.ink2, `${fmt.usd(res.totals.ice)} · ${fmt.n(res.parts.ice, 0)} parts`],
+        ['EV (integrated maker)', res.totals.evi, COL.teal, `${fmt.usd(res.totals.evi)} · China exposure: ${fmt.usd(res.chinaExposureUsd.evi)}`],
+        ['EV (bought-in systems)', res.totals.evb, COL.terra, `${fmt.usd(res.totals.evb)} · China exposure: ${fmt.usd(res.chinaExposureUsd.evb)}`],
+      ],
+      { W: 640, left: 190, unit: (v) => fmt.usd(v) }
+    );
+
+    const shifts = [...res.rows].sort((a, b) => Math.abs(b.deltaEviVsIce) - Math.abs(a.deltaEviVsIce)).slice(0, 8);
+    hBars(
+      clear(document.getElementById('chart-sub')),
+      shifts.map((r) => [r.short, Math.abs(r.deltaEviVsIce), r.deltaEviVsIce >= 0 ? COL.terra : COL.sage, `<b>${r.name}</b><br>ICE: ${fmt.usd(r.ice)} · EV int.: ${fmt.usd(r.evi)} (${r.deltaEviVsIce >= 0 ? '+' : ''}${fmt.usd(r.deltaEviVsIce)})`]),
+      { W: 640, left: 165, unit: (v) => `${fmt.usd(v)}` }
+    );
+
+    const rowsHtml = res.rows.map((r) => `<tr>
+      <td><b>${r.name}</b><br><span class="note">${r.fate}</span></td>
+      <td class="num">${fmt.usd(r.ice)}</td>
+      <td class="num">${fmt.usd(r.evb)}</td>
+      <td class="num">${fmt.usd(r.evi)}</td>
+      <td class="num">${r.deltaEviVsIce >= 0 ? '+' : ''}${fmt.usd(r.deltaEviVsIce)}</td>
+    </tr>`).join('');
+    document.getElementById('tbl-sub').innerHTML = `<thead><tr><th>Subsystem</th><th class="num">Petrol</th><th class="num">EV bought-in</th><th class="num">EV integrated</th><th class="num">Int. EV − ICE</th></tr></thead><tbody>${rowsHtml}</tbody>`;
+  </script>
+</body>
+</html>

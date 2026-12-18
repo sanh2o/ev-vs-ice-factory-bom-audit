@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Methods &amp; Sources · EV vs. ICE Factory BOM Audit</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap prose">
+    <section class="hero">
+      <div class="eyebrow">Methodology &amp; Data Provenance</div>
+      <h1>Subsystem teardown model and material chokepoints</h1>
+    </section>
+
+    <h2>1. Source Data</h2>
+    <p>Extracted directly from the <b>ManufacturingAtlas</b> automotive teardown dataset (15 subsystems, 10 refined material classes, 3 manufacturing archetypes): petrol car with multi-tier suppliers (<code>ice</code>), established OEM bought-in EV (<code>evb</code>), and vertically integrated EV (<code>evi</code>).</p>
+
+    <h2>2. Parity &amp; Tariff Calculation</h2>
+    <p>All costs reflect <b>factory-gate build cost</b> (parts, refined materials, plant conversion) before R&amp;D, warranty, overhead, margin, dealer fees, and taxes. Battery pack cost scales linearly with pack kWh and cell-to-pack $/kWh (with integrated makers retaining their baseline vertical-integration ratio).</p>
+    <p>Single-country material exposure sums each subsystem's <code>material_share × class_weight × top_country_share</code> for China (battery chemicals, rare-earth magnets, metals) and applies the tariff shock percentage directly to that dollar slice.</p>
+
+    <h2>3. Caveats</h2>
+    <ul>
+      <li>Teardown estimates reflect curated 2026 reference-crossover figures (confidence grade C for cost splits, grade A for country concentration shares).</li>
+      <li>Local-content rules, IRA/PLI subsidies, and retail dealer incentives are intentionally excluded so factory-gate physics remain transparent.</li>
+    </ul>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { renderChrome } from './js/kit.js';
+    renderChrome({
+      brandMain: 'EV vs. ICE BOM',
+      brandSub: 'ManufacturingAtlas',
+      repo: 'https://github.com/sanh2o/ev-vs-ice-factory-bom-audit',
+      tabs: [['home', 'index.html', 'Subsystems'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'meth',
+      footerHtml: '<span>Data: ManufacturingAtlas automotive BOM</span><span><a href="index.html">← Subsystems</a></span>',
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,716 @@
+{
+  "meta": {
+    "source": "ManufacturingAtlas automotive teardown & subsystem BOM dataset (2026 reference crossover)",
+    "currency": "USD (factory gate, pre-R&D/warranty/dealer/tax)",
+    "ref_pack_kwh": 72.0,
+    "ref_pack_usd_per_kwh": 86.8,
+    "battery_subsystem_id": "battery",
+    "baseline_totals_usd": {
+      "ice": 19450,
+      "evb": 24300,
+      "evi": 20350
+    },
+    "baseline_parts": {
+      "ice": 30050,
+      "evb": 25700,
+      "evi": 18650
+    },
+    "subsystem_count": 15
+  },
+  "segments": [
+    {
+      "id": "compact",
+      "name": "Compact Hatchback / Sedan",
+      "non_batt_mult": 0.78,
+      "default_kwh": 52,
+      "ice_powertrain_mult": 0.85
+    },
+    {
+      "id": "crossover",
+      "name": "Mid-size Crossover (Reference)",
+      "non_batt_mult": 1.0,
+      "default_kwh": 72,
+      "ice_powertrain_mult": 1.0
+    },
+    {
+      "id": "pickup_suv",
+      "name": "Large SUV / Pickup",
+      "non_batt_mult": 1.28,
+      "default_kwh": 105,
+      "ice_powertrain_mult": 1.25
+    },
+    {
+      "id": "van",
+      "name": "Commercial Delivery Van",
+      "non_batt_mult": 1.12,
+      "default_kwh": 85,
+      "ice_powertrain_mult": 1.1
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "ice",
+      "name": "Petrol car, many suppliers",
+      "short": "Petrol, bought-in",
+      "key": "Petrol",
+      "what": "The carmaker designs the car, presses and welds the body, paints it, often makes the engine, and assembles. Suppliers make most of the rest: seats, brakes, wiring, electronics, glass, lamps.",
+      "example": "The model most carmakers have used since the 1980s, from Toyota's supplier groups to Maruti Suzuki's Gurugram cluster."
+    },
+    {
+      "id": "evb",
+      "name": "Electric car, bought-in systems",
+      "short": "EV, bought-in",
+      "key": "EV bought",
+      "what": "The same supplier model with the engine taken out: cells, drive units, power electronics and most computers are bought from specialists.",
+      "example": "Most established carmakers' first EVs, with cells from a handful of Chinese, Korean and Japanese makers."
+    },
+    {
+      "id": "evi",
+      "name": "Electric car, integrated maker",
+      "short": "EV, integrated",
+      "key": "EV integrated",
+      "what": "The carmaker makes the cells or packs, motors, inverters, large castings, seats, computers and software itself, and buys materials, tyres, glass and commodity parts.",
+      "example": "Teardowns of BYD cars count about three-quarters of components made in-house; Tesla makes drive units, castings, seats and software but buys most cells."
+    }
+  ],
+  "materials": [
+    {
+      "id": "steel",
+      "name": "Steel",
+      "top_country": "China",
+      "top_share_pct": 54,
+      "chain": "steel",
+      "confidence": "A"
+    },
+    {
+      "id": "al",
+      "name": "Aluminium",
+      "top_country": "China",
+      "top_share_pct": 59,
+      "chain": "aluminium",
+      "confidence": "A"
+    },
+    {
+      "id": "cu",
+      "name": "Copper",
+      "top_country": "China",
+      "top_share_pct": 45,
+      "chain": "copper",
+      "confidence": "B"
+    },
+    {
+      "id": "plast",
+      "name": "Plastics, rubber, fibres",
+      "top_country": "China",
+      "top_share_pct": 30,
+      "chain": "plastics",
+      "confidence": "C"
+    },
+    {
+      "id": "glass",
+      "name": "Glass",
+      "top_country": "China",
+      "top_share_pct": 50,
+      "chain": null,
+      "confidence": "C"
+    },
+    {
+      "id": "batt",
+      "name": "Battery materials",
+      "top_country": "China",
+      "top_share_pct": 85,
+      "chain": "graphite",
+      "confidence": "B"
+    },
+    {
+      "id": "mag",
+      "name": "Rare-earth magnets",
+      "top_country": "China",
+      "top_share_pct": 90,
+      "chain": "ree",
+      "confidence": "A"
+    },
+    {
+      "id": "chips",
+      "name": "Chips and electronic parts",
+      "top_country": "Taiwan",
+      "top_share_pct": 65,
+      "chain": null,
+      "confidence": "C"
+    },
+    {
+      "id": "pgm",
+      "name": "Catalyst metals",
+      "top_country": "South Africa",
+      "top_share_pct": 70,
+      "chain": "pgm",
+      "confidence": "B"
+    },
+    {
+      "id": "other",
+      "name": "Paint, fluids, other",
+      "top_country": "Diversified",
+      "top_share_pct": 0,
+      "chain": null,
+      "confidence": "C"
+    }
+  ],
+  "chokepoints": 60,
+  "subsystems": [
+    {
+      "id": "body",
+      "name": "Body structure",
+      "short": "Body",
+      "cost_usd": [
+        1900,
+        2100,
+        1700
+      ],
+      "parts": [
+        600,
+        650,
+        300
+      ],
+      "tier1_suppliers": [
+        20,
+        20,
+        6
+      ],
+      "own_share": [
+        0.65,
+        0.65,
+        0.9
+      ],
+      "material_share": 0.55,
+      "materials": {
+        "steel": 0.85,
+        "al": 0.15
+      },
+      "materials_by_arch": {
+        "evi": {
+          "steel": 0.45,
+          "al": 0.55
+        }
+      },
+      "fate": "same",
+      "confidence": "C",
+      "how": "Steel coil is blanked and pressed into 300\u2013400 panels, then robots join them with 4,000\u20135,000 spot welds into the body-in-white.",
+      "ev_shift": "The floor must carry and protect a 400 kg battery. Integrated makers replace dozens of pressed parts with a few large aluminium castings: Toyota counts 86 parts and 33 steps in the rear of its bZ4X becoming one casting; Tesla's Model 3 rear underbody of 70 parts became one or two castings in the Model Y."
+    },
+    {
+      "id": "closures",
+      "name": "Doors, glass, lamps, bumpers",
+      "short": "Exterior",
+      "cost_usd": [
+        1700,
+        1750,
+        1600
+      ],
+      "parts": [
+        3000,
+        3000,
+        2600
+      ],
+      "tier1_suppliers": [
+        35,
+        35,
+        22
+      ],
+      "own_share": [
+        0.25,
+        0.25,
+        0.6
+      ],
+      "material_share": 0.45,
+      "materials": {
+        "steel": 0.35,
+        "plast": 0.35,
+        "glass": 0.2,
+        "chips": 0.03,
+        "cu": 0.07
+      },
+      "materials_by_arch": null,
+      "fate": "same",
+      "confidence": "C",
+      "how": "Door and bonnet skins are pressed with the body; glass, lamps, mirrors, bumpers and seals come from specialists.",
+      "ev_shift": "Little changes. Lamps and mirrors carry more electronics; aerodynamic flush handles appear."
+    },
+    {
+      "id": "interior",
+      "name": "Seats, cockpit and trim",
+      "short": "Interior",
+      "cost_usd": [
+        2400,
+        2500,
+        2300
+      ],
+      "parts": [
+        6000,
+        6000,
+        5000
+      ],
+      "tier1_suppliers": [
+        45,
+        45,
+        25
+      ],
+      "own_share": [
+        0.1,
+        0.1,
+        0.6
+      ],
+      "material_share": 0.45,
+      "materials": {
+        "plast": 0.55,
+        "steel": 0.3,
+        "cu": 0.1,
+        "chips": 0.05
+      },
+      "materials_by_arch": null,
+      "fate": "same",
+      "confidence": "C",
+      "how": "Seat frames, foam, covers, the cockpit module, carpets and trim; seats arrive in the order the cars come down the line.",
+      "ev_shift": "Much the same. Integrated makers bring seats in-house (Tesla and BYD both make their own)."
+    },
+    {
+      "id": "chassis",
+      "name": "Suspension, steering, brakes",
+      "short": "Chassis",
+      "cost_usd": [
+        2200,
+        2400,
+        2200
+      ],
+      "parts": [
+        3500,
+        3300,
+        3000
+      ],
+      "tier1_suppliers": [
+        30,
+        30,
+        18
+      ],
+      "own_share": [
+        0.1,
+        0.1,
+        0.4
+      ],
+      "material_share": 0.5,
+      "materials": {
+        "steel": 0.6,
+        "al": 0.27,
+        "plast": 0.05,
+        "chips": 0.03,
+        "mag": 0.05
+      },
+      "materials_by_arch": null,
+      "fate": "same",
+      "confidence": "C",
+      "how": "Forged and cast arms, knuckles and hubs, springs, dampers, an electric power-steering motor and brakes with ABS and stability control.",
+      "ev_shift": "Heavier cars need stronger parts. Regenerative braking does most of the slowing, so friction brakes wear less; brake-by-wire spreads."
+    },
+    {
+      "id": "wheels",
+      "name": "Wheels and tyres",
+      "short": "Wheels, tyres",
+      "cost_usd": [
+        650,
+        750,
+        750
+      ],
+      "parts": [
+        150,
+        150,
+        150
+      ],
+      "tier1_suppliers": [
+        4,
+        4,
+        4
+      ],
+      "own_share": [
+        0,
+        0,
+        0
+      ],
+      "material_share": 0.55,
+      "materials": {
+        "plast": 0.6,
+        "al": 0.3,
+        "steel": 0.1
+      },
+      "materials_by_arch": null,
+      "fate": "same",
+      "confidence": "C",
+      "how": "Cast aluminium or pressed steel wheels; tyres from natural and synthetic rubber, carbon black, steel cord.",
+      "ev_shift": "Low-rolling-resistance tyres that carry more weight and wear faster under instant torque. Even integrated makers buy tyres."
+    },
+    {
+      "id": "engine",
+      "name": "Engine",
+      "short": "Engine",
+      "cost_usd": [
+        2600,
+        0,
+        0
+      ],
+      "parts": [
+        3500,
+        0,
+        0
+      ],
+      "tier1_suppliers": [
+        60,
+        0,
+        0
+      ],
+      "own_share": [
+        0.4,
+        0,
+        0
+      ],
+      "material_share": 0.35,
+      "materials": {
+        "al": 0.45,
+        "steel": 0.47,
+        "chips": 0.04,
+        "plast": 0.04
+      },
+      "materials_by_arch": null,
+      "fate": "gone",
+      "confidence": "C",
+      "how": "Cast block and head, forged crankshaft and connecting rods, pistons, valves, camshafts, injectors, turbocharger, starter and alternator, machined to microns.",
+      "ev_shift": "Gone. It is the biggest single loss for the old supplier base and for the machining shops behind it."
+    },
+    {
+      "id": "trans",
+      "name": "Gearbox and driveline",
+      "short": "Gearbox",
+      "cost_usd": [
+        1500,
+        300,
+        250
+      ],
+      "parts": [
+        2000,
+        300,
+        300
+      ],
+      "tier1_suppliers": [
+        25,
+        4,
+        3
+      ],
+      "own_share": [
+        0.3,
+        0,
+        0.2
+      ],
+      "material_share": 0.4,
+      "materials": {
+        "steel": 0.82,
+        "al": 0.15,
+        "chips": 0.03
+      },
+      "materials_by_arch": null,
+      "fate": "shrinks",
+      "confidence": "C",
+      "how": "A manual or automatic gearbox, clutch or torque converter, and drive shafts.",
+      "ev_shift": "A single reduction gear (counted in the electric drive) replaces the gearbox; drive shafts stay."
+    },
+    {
+      "id": "fuel",
+      "name": "Fuel, exhaust and emissions",
+      "short": "Fuel, exhaust",
+      "cost_usd": [
+        1000,
+        0,
+        0
+      ],
+      "parts": [
+        800,
+        0,
+        0
+      ],
+      "tier1_suppliers": [
+        15,
+        0,
+        0
+      ],
+      "own_share": [
+        0,
+        0,
+        0
+      ],
+      "material_share": 0.5,
+      "materials": {
+        "steel": 0.55,
+        "pgm": 0.35,
+        "plast": 0.1
+      },
+      "materials_by_arch": null,
+      "fate": "gone",
+      "confidence": "C",
+      "how": "Tank, pump, lines, the exhaust and a catalytic converter coated with a few grams of platinum, palladium and rhodium.",
+      "ev_shift": "Gone, along with its platinum-group metals."
+    },
+    {
+      "id": "battery",
+      "name": "Traction battery",
+      "short": "Battery",
+      "cost_usd": [
+        0,
+        6250,
+        5300
+      ],
+      "parts": [
+        0,
+        1200,
+        600
+      ],
+      "tier1_suppliers": [
+        0,
+        5,
+        10
+      ],
+      "own_share": [
+        0,
+        0.15,
+        0.9
+      ],
+      "material_share": 0.6,
+      "materials": {
+        "batt": 0.8,
+        "al": 0.1,
+        "cu": 0.07,
+        "chips": 0.03
+      },
+      "materials_by_arch": null,
+      "fate": "new",
+      "confidence": "B",
+      "how": "Cathode and anode powders are coated on foil, dried, pressed, cut, stacked or wound, filled with electrolyte and formed into cells; cells go into a pack with busbars, cooling plates, a battery-management computer and a crash-proof case.",
+      "ev_shift": "The biggest system in the car: 60 kWh at BNEF's 2026 average EV pack price of $104/kWh is about $6,250; the integrated case uses China's average pack price, $88/kWh. Cell-to-pack and blade designs drop the modules and many parts."
+    },
+    {
+      "id": "edrive",
+      "name": "Electric drive",
+      "short": "Electric drive",
+      "cost_usd": [
+        0,
+        1300,
+        900
+      ],
+      "parts": [
+        0,
+        800,
+        600
+      ],
+      "tier1_suppliers": [
+        0,
+        4,
+        8
+      ],
+      "own_share": [
+        0,
+        0.1,
+        0.9
+      ],
+      "material_share": 0.5,
+      "materials": {
+        "cu": 0.3,
+        "steel": 0.2,
+        "mag": 0.2,
+        "chips": 0.25,
+        "al": 0.05
+      },
+      "materials_by_arch": null,
+      "fate": "new",
+      "confidence": "C",
+      "how": "A permanent-magnet motor (copper windings, electrical steel, about 1\u20132 kg of NdFeB magnet), an inverter built on silicon or silicon-carbide power chips, and a reduction gear in one housing.",
+      "ev_shift": "Replaces the engine and gearbox with roughly 20 moving parts against hundreds in a petrol drivetrain. The magnet and the power chips are the hard parts."
+    },
+    {
+      "id": "hv",
+      "name": "Charger and high-voltage wiring",
+      "short": "Charger, HV",
+      "cost_usd": [
+        0,
+        700,
+        450
+      ],
+      "parts": [
+        0,
+        600,
+        400
+      ],
+      "tier1_suppliers": [
+        0,
+        6,
+        4
+      ],
+      "own_share": [
+        0,
+        0,
+        0.8
+      ],
+      "material_share": 0.5,
+      "materials": {
+        "cu": 0.5,
+        "chips": 0.3,
+        "plast": 0.1,
+        "al": 0.1
+      },
+      "materials_by_arch": null,
+      "fate": "new",
+      "confidence": "C",
+      "how": "On-board charger, DC-DC converter, junction box, charge port and orange high-voltage cables.",
+      "ev_shift": "New. Integrated makers fold the charger and converter into one box."
+    },
+    {
+      "id": "thermal",
+      "name": "Cooling, heating, air-con",
+      "short": "Thermal",
+      "cost_usd": [
+        700,
+        1100,
+        900
+      ],
+      "parts": [
+        1500,
+        1800,
+        1200
+      ],
+      "tier1_suppliers": [
+        10,
+        12,
+        8
+      ],
+      "own_share": [
+        0,
+        0,
+        0.6
+      ],
+      "material_share": 0.5,
+      "materials": {
+        "al": 0.5,
+        "cu": 0.2,
+        "plast": 0.25,
+        "chips": 0.05
+      },
+      "materials_by_arch": null,
+      "fate": "grows",
+      "confidence": "C",
+      "how": "Radiator, compressor, heater core, blower, valves and pipes.",
+      "ev_shift": "Grows: the battery must be held near 25 \u00b0C, a heat pump replaces engine heat, and one valve block can route coolant to battery, motor and cabin."
+    },
+    {
+      "id": "wiring",
+      "name": "Wiring and 12-volt power",
+      "short": "Wiring",
+      "cost_usd": [
+        900,
+        850,
+        600
+      ],
+      "parts": [
+        4000,
+        3500,
+        2000
+      ],
+      "tier1_suppliers": [
+        10,
+        10,
+        6
+      ],
+      "own_share": [
+        0,
+        0,
+        0.5
+      ],
+      "material_share": 0.5,
+      "materials": {
+        "cu": 0.6,
+        "plast": 0.33,
+        "chips": 0.07
+      },
+      "materials_by_arch": null,
+      "fate": "shrinks",
+      "confidence": "C",
+      "how": "A harness of 1,000\u20131,500 wires, built largely by hand on boards, plus fuses, relays and the 12-volt battery.",
+      "ev_shift": "Shrinks with zonal designs, where a few local controllers replace long runs to every switch: Tesla cut its harness from about 3 km in the Model S to about 1.5 km in the Model 3 (as reported)."
+    },
+    {
+      "id": "electronics",
+      "name": "Computers, sensors, screens",
+      "short": "Electronics",
+      "cost_usd": [
+        1500,
+        1900,
+        1600
+      ],
+      "parts": [
+        3500,
+        3000,
+        1500
+      ],
+      "tier1_suppliers": [
+        40,
+        40,
+        15
+      ],
+      "own_share": [
+        0.05,
+        0.1,
+        0.7
+      ],
+      "material_share": 0.55,
+      "materials": {
+        "chips": 0.55,
+        "plast": 0.15,
+        "cu": 0.15,
+        "glass": 0.15
+      },
+      "materials_by_arch": null,
+      "fate": "grows",
+      "confidence": "C",
+      "how": "Electronic control units, each usually bought with its software from a different supplier, plus cameras, radar, screens and the infotainment unit.",
+      "ev_shift": "Integrated makers replace 70\u2013100 separate control units with a few central computers and zone controllers, and write the software themselves."
+    },
+    {
+      "id": "plant",
+      "name": "Press, weld, paint, assemble",
+      "short": "Assembly plant",
+      "cost_usd": [
+        2400,
+        2400,
+        1800
+      ],
+      "parts": [
+        1500,
+        1400,
+        1000
+      ],
+      "tier1_suppliers": [
+        15,
+        15,
+        10
+      ],
+      "own_share": [
+        1,
+        1,
+        1
+      ],
+      "material_share": 0.2,
+      "materials": {
+        "plast": 0.6,
+        "other": 0.4
+      },
+      "materials_by_arch": null,
+      "fate": "shrinks",
+      "confidence": "C",
+      "how": "The carmaker's own plant: press shop, body shop, paint shop and final assembly, with its labour, energy, depreciation and the fasteners, sealants, paint and fluids it uses.",
+      "ev_shift": "Fewer parts and stations: castings remove body-shop robots, and assembling large sub-sections side by side (Tesla's \"unboxed\" plan) aims to cut floor space by 40%."
+    }
+  ]
+}
